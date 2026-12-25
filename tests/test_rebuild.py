@@ -13,7 +13,7 @@ class RebuildTests(unittest.TestCase):
         m=pd.DataFrame([['d1','n1','A','d1|n1|0'],['d1','n2','B','d1|n2|0']],columns=['behavioral_date','location_id','bird_id','event'])
         e,s,_=associations(m,1,1);self.assertTrue(e.empty);self.assertEqual(len(s),2)
     def test_night_continuity_and_minute_precision(self):
-        d=pd.DataFrame(dict(bird_id=['A','A','A'],location_id=['n']*3,timestamp=['2013-04-01T23:59:01','2013-04-01T23:59:30','2013-04-02T00:00:00'],behavioral_date=['2013-04-01']*3))
+        d=pd.DataFrame(dict(bird_id=['A','A','A'],location_id=['n']*3,timestamp=['2020-04-01T23:59:01','2020-04-01T23:59:30','2020-04-02T00:00:00'],behavioral_date=['2020-04-01']*3))
         q=prepare(d);self.assertEqual(len(q),2);self.assertEqual(q.seconds.tolist(),[86340,86400]);m,f=memberships(q,'gmm');self.assertEqual(m.event.nunique(),1)
     def test_colony_projection_has_no_self_loops_and_thresholds(self):
         q=pd.DataFrame([(b,c,.5) for b in ['A','B','C'] for c in ['c1','c2']],columns=['bird_id','colony','fraction'])

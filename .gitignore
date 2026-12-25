@@ -43,3 +43,8 @@ private/
 notebooks/
 .venv/
 __pycache__/
+
+# User-provided inputs and generated results must stay local.
+inputs/
+outputs/
+results/

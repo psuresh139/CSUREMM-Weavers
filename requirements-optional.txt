@@ -1,0 +1,11 @@
+-r requirements-demo.txt
+# Additional graph, embedding and clustering modules
+python-louvain>=0.16
+node2vec>=0.4.6
+gensim>=4.3
+torch-geometric>=2.5
+gymnasium>=0.29
+hdbscan>=0.8
+umap-learn>=0.5
+pyarrow>=14
+xlrd>=2

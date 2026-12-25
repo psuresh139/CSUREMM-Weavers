@@ -1,56 +1,67 @@
 # CSUREMM Weavers
 
-**Which social relationships can an RFID network distinguish?**
+**Which relationships can an RFID network distinguish?**
 
-Two birds may visit the same nest because they travel together, respond to the same disturbance, or simply use the same entrance. This project follows that ambiguity from raw RFID detections through graph construction, prediction, and the design of better observations.
+Two birds can visit the same nest because they travel together, react to a shared disturbance, or use the same entrance independently. This project follows that ambiguity from detection logs through graph construction, prediction, and observation design.
 
-[Working paper](design/note.pdf) · [Run the design example](design/README.md) · [Compare four models](experiments/README.md) · [GPU results](experiments/gpu/REPORT.md) · [Graph methods](rebuild/)
+[RFID pipeline](dataset/README.md) · [Model comparison](experiments/README.md) · [Observation design](research/README.md) · [Working paper](design/note.pdf)
 
 ![Three separate visits give no timing contrast. A shared slot allows a pair to vary across legal assignments.](design/contrast.svg)
 
-## Start with the smallest experiment
+## Run the project
 
-With three visitors in three separate slots, no rearrangement can produce a shared visit. With two visitors in one slot and one in another, a particular pair can be together or apart. The solver enumerates these possibilities and uses exact linear algebra to find which edge effects can be estimated separately.
-
-Run from the repository root with Python 3.10 or newer. These commands need only the standard library.
+Start with the [exact design example](design/README.md). These commands need only Python 3.10 or newer.
 
 ```sh
 python3 design/demo.py
-python3 -m unittest discover -s design -v
-(cd experiments && python3 verify_gpu.py)
+python3 experiments/verify_gpu.py
 ```
 
-In the [synthetic example](design/demo.py), only **7 of 19** edge effects are initially identifiable. The minimum design adds four groups of five visitors, taking the rank from **7 → 10 → 13 → 16 → 19**. This assumes we can choose the groups and observe the required attendance patterns. Full rank alone says little about how precisely we can estimate the effects.
-
-## From field records to inference
-
-| Question | Implementation |
-|---|---|
-| What counts as an encounter? | [Network reconstruction](rebuild/networks.py) compares five-minute windows and mixture-based gatherings, collapses repeated reads and keeps isolated nodes. |
-| What does a graph predict? | [Chronological features](rebuild/learning.py), [node2vec](rebuild/embeddings.py) and [GraphSAGE](rebuild/graphsage.py) support link prediction. |
-| How do model assumptions matter? | [Four estimators](models/) compare Bayesian, point-process, latent-position and neural approaches on the same simulated observations. |
-| Which signals survive missing data? | [Simulation experiments](experiments/) compare statistical and neural models under changing conditions and shared cues. |
-| What would another reader tell us? | [Observation design](design/METHODS.md) connects identifiable effects to the choice of additional observations. |
-
-## Run the model comparison
-
-Use a fresh virtual environment. The comparison runs on CPU and generates its own training and test graphs.
+For the full walkthrough, create an environment in the repository root. The examples generate their own observations and can run on CPU.
 
 ```sh
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-demo.txt
-python demo.py
+python -m dataset.demo
+python -m latent.demo
 python experiments/compare.py
-python -m unittest discover -s tests -v
+python -m research
 ```
 
-The [RFID demo](demo.py) converts 15 synthetic detections into two weighted edges and keeps a fourth bird with no recorded associates. The comparison then runs four estimators against simple baselines on a separate simulated dataset.
+The first demo writes synthetic detections and identity labels to a temporary directory, builds a SQLite database, verifies source counts and reconstructs two networks. Three observation days give one pair an association weight of 2/3 and another 1/3. The remaining demos use separate simulations tailored to each question.
 
-The [five GPU experiments](experiments/gpu/REPORT.md) include saved results for 315 synthetic runs. A detector can rank a planted pair yet fail when a whole group moves together. The experiments separate prediction of a pattern from identification of its cause.
+## Research guide
+
+| Question | Code and experiment |
+|---|---|
+| How do repeats, aliases and tester reads affect the data? | [Ingestion](dataset/build.py), [identity and normalization](dataset/normalize.py), [source accounting](dataset/accounting.py) |
+| Which visits belong to the same event? | [Network reconstruction](rebuild/networks.py) compares fixed windows with Gaussian mixtures and retains isolated nodes. [Original pipeline](pipeline/) includes the daily Simple Ratio Index. |
+| Can the graph predict later associations? | [Chronological splits](rebuild/learning.py), [node2vec](embeddings/), [GraphSAGE](ml/gnn_link_prediction.py), [temporal networks](ml/tgn_dynamic.py), [triangle messages](inference/triangles.py) |
+| How stable are observed patterns? | [Hidden Markov models](latent/README.md), [role simulations](roles/simulation.py), [year and plot transfer](study/transfer.py), [day/night analysis](analysis/) |
+| Can missed observations mimic behavior? | [Reader coverage and shared activity](research/coverage.py), [transition likelihood](inference/mechanisms.py), [observation controls](study/) |
+| Where should additional readers go? | [Conditional likelihood](research/likelihood.py), [placement and scheduling](research/schedules.py), [minimum panel cover](design/observability.py) |
+
+## What the examples show
+
+- In the synthetic [19-edge design](design/METHODS.md), four additional groups of five visitors raise the number of identifiable coefficients from 7 to 19. The result assumes the specified groups and attendance patterns are available. Full rank does not guarantee precise estimates.
+- The [four-model benchmark](experiments/README.md) compares Bayesian, point-process, latent-position and graph neural estimators against simple baselines on the same generated graphs. Which model ranks highest depends on the simulated conditions.
+- The [GPU study](experiments/gpu/REPORT.md) includes 315 synthetic runs. A detector can rank a planted pair yet fail when a group moves together. A shared schedule and a direct response can produce identical observations.
+
+## Verify and extend
+
+```sh
+python -m unittest discover -s tests
+python -m unittest discover -s design
+python -m unittest research.test_methods
+python -m inference.mechanisms
+python -m inference.triangles
+```
+
+The mechanisms example checks an exact observational equivalence, likelihood gradients and population recovery under a calibrated reader model. The triangle example trains on seven simulated periods and scores three later periods. The [optional Python stack](requirements-optional.txt) supports additional embedding, clustering and graph learning scripts. The [R models](latent/README.md#optional-r-checks) have separate dependencies.
+
+The original graph and ML scripts expect additional tables matching [config.py](config.py). For new work, start with the [input contract](dataset/README.md) and [reconstruction code](rebuild/). The two approaches use different sampling frames. The original daily index counts colony-days with raw detections. The rebuilt index counts plot-days with eligible event membership.
 
 ## Data and credit
 
-This work builds on the CSUREMM project and the weaver study system of Yiru Cheng’s doctoral research. The public examples use generated observations. Field detections, individual metadata, original media, trained weights, and field networks are excluded. The companion [edge-observability repository](https://github.com/psuresh139/edge-observability) contains the standalone methods note and solver.
-
-The original field workflow reconciled bird identities and linked RFID records to nest visits. This public package begins with generated reads and contains no loaders for restricted sources. The optional embedding and GraphSAGE modules require node2vec and torch-geometric respectively.
+This work builds on the CSUREMM project and the weaver study system of Yiru Cheng’s doctoral research. The public demonstrations use invented observations. Field detections, identity crosswalks, annotations, coordinates, individual networks and fitted field models remain private. The [standalone methods repository](https://github.com/psuresh139/edge-observability) contains the synthetic paper and exact solver.
