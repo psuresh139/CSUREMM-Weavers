@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in,headheight=16pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,hyperref}
+\definecolor{pine}{HTML}{086158}
+\definecolor{ink}{HTML}{172F39}
+\hypersetup{colorlinks=true,urlcolor=pine,pdftitle={Which network edges can a sensor identify?}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{plain}
+\markright{\sffamily\color{pine} NETWORK INFERENCE \quad / \quad METHODS NOTE \quad 01}
+\newcommand{\sect}[1]{\par\vspace{6pt}{\color{pine}\large\sffamily\bfseries #1}\par}
+\newcommand{\lead}[1]{\textbf{\color{pine}#1}\enspace}
+\newcommand{\R}{\mathbb R}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\row}{\operatorname{row}}
+\newcommand{\E}{\mathbb E}
+\DeclareMathSizes{10.95}{10.95}{8}{8}
+\begin{document}\color{ink}\raggedbottom
+{\sffamily WORKING PAPER \quad / \quad CONDITIONAL OBSERVATION DESIGN}\par
+\vspace{5pt}
+{\fontsize{26}{30}\selectfont\bfseries\raggedright Which network edges\\can a sensor identify?\par}
+{\large Exact contrasts and observation design for repeated co-use}\par
+\textcolor{pine}{\rule{\linewidth}{1.4pt}}
+
+\lead{Abstract.} A reader can record thousands of visits yet provide no comparison for a particular pair. We study a conditional model in which a persistent edge changes the odds that two individuals use the same entrance during the same time slot. We turn the minimality criterion for exponential families into a finite audit of which coefficients can vary independently. A two-slot construction relates the audit to fixed-cardinality cuts and gives a minimum-panel design for a sparse target graph. In a synthetic example, seven of nineteen coefficients are identifiable. Four additional five-visitor panels suffice to complete the rank under idealized attendance. This structural guarantee leaves finite-sample precision open.
+
+\sect{1 \quad A missing comparison}
+Suppose three birds each visit once in a half-hour. If every occupied five-minute slot contains one bird, all six assignments to three slots give zero co-use for every pair. Now suppose two visit in one slot and the third visits in another. Under uniform assignment a designated pair is together with probability $1/3$. A twofold weight on co-use changes that probability to $1/2$. The individuals and total visits are unchanged. The difference is which assignments the observation permits.
+
+\begin{center}
+\begin{tabular}{lccccl}
+\toprule
+& Slot 1 & Slot 2 & Slot 3 & Legal tables & Pair $AB$ can vary\\
+\midrule
+Singleton visits & A & B & C & 6 & No\\
+One shared slot & AB & C & -- & 3 & Yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+\lead{Scientific scope.} Animal association networks depend on the observation process [1]. Our estimand is a persistent conditional co-use coefficient across changing attendance tables. Conditioning removes information carried only by attendance, including a possible social choice to visit the same site. A coefficient cannot by itself identify friendship, kin preference or directed influence. We ask which coefficients different observation designs can distinguish, even given the correct likelihood.
+
+\lead{Contribution.} We combine a standard exponential-family argument [2], the geometry of uniform cuts [3] and a finite design calculation. The application, diagnostic breakdown and design certificates are the focus. We make no priority claim for the underlying rank or cut identities.
+
+\newpage
+\sect{2 \quad A certificate of identifiability}
+For each block $b$, fix a finite set $F_b$ of admissible attendance tables and known positive mass $q_b$ on every table. A table $x$ has binary entries $x_{ti}$ for individual $i$ in slot $t$. For a fixed roster of $p$ candidate pairs let $T_{b,ij}(x)=\sum_t x_{ti}x_{tj}$. For finite $\theta\in\R^p$ assume conditional independence across blocks and write
+\[
+ P_\theta(x)=\prod_b\frac{q_b(x_b)\exp\{\theta^\top T_b(x_b)\}}
+ {\sum_{y\in F_b}q_b(y)\exp\{\theta^\top T_b(y)\}}.
+\]
+A unit increase in co-use multiplies relative weight by $\exp(\theta_{ij})$ with other scores fixed. Use one reference $x_b^0$ per block. Stack $[T_b(x)-T_b(x_b^0)]^\top$ as the rows of $D$ for every legal $x$. Centering across blocks instead would mistake fixed differences between blocks for evidence.
+
+\lead{Proposition 1.} $P_\theta=P_{\theta'}$ exactly when $D(\theta-\theta')=0$. A functional $c^\top\theta$ is identifiable exactly when $c\in\row D$. For every finite parameter, the Fisher information and $D$ have the same kernel.
+
+\lead{Proof.} Compare two outcomes that differ only by replacing the reference table in block $b$ with $x$. Equality of probability ratios forces the corresponding row to annihilate $\theta-\theta'$. Conversely, constant shifts within each block cancel in its normalizer. The functional claim follows by orthogonality. Differentiating finite sums gives
+\[
+ h^\top I(\theta)h=\sum_b\operatorname{Var}_\theta(h^\top T_b).
+\]
+All terms vanish precisely when each projection is constant on its support. $\square$
+
+\lead{Nuisance effects.} With additional unknown coefficients and contrast matrix $Z$, the number of independent target directions is $\rank[D\ Z]-\rank Z$. Indeed a target shift $h$ can be hidden exactly when $Dh$ lies in the column space of $Z$. A nonzero score column need not identify its coefficient. With four visitors split two and two, the co-use indicators for $AB$ and $CD$ are identical.
+
+\lead{Adding data.} If a new independent channel shares the parameter and adds rows $H$, the remaining kernel is $\ker D\cap\ker H$. Writing $N$ for a basis matrix of $\ker D$, rank increases by $\rank(HN)$. A deterministic reanalysis of the same tables supplies no independent observation. Repeating existing supports can improve precision but never changes the kernel.
+
+\lead{Finite alternatives.} For a restricted parameter set, test only differences between allowed parameters. With $\theta=\log(2)a$ for a binary mask $a$, indistinguishable masks have equal $Da$. This statement holds without a Gaussian approximation.
+
+\newpage
+\sect{3 \quad Which new observations change rank?}
+Consider a panel of $n$ distinct visitors at a single entrance. Each occurs once, in one of two internal slots with loads $k,n-k$. Both slots have the same external activity classification. Assume no pinned movements or additional constraints, so all $\binom nk$ assignments are legal. Write $A$ for the first slot and $T_{ij}(A)$ for the indicator that $i,j$ are on the same side. This score is the complement of a uniform cut [3].
+
+\lead{Proposition 2 (two-slot design).} For $2\le k\le n-2$, the kernel on the complete graph is
+\[
+ \begin{cases}
+   w_{ij}=c & 2k\ne n,\\
+   w_{ij}=a_i+a_j & 2k=n.
+ \end{cases}
+\]
+Thus the full ranks are $\binom n2-1$ and $\binom n2-n$ respectively. In the unequal case every proper subset of edge columns is independent.
+
+\lead{Proof.} A kernel weight $w$ gives the same total within-slot weight on every split. Exchange $i$ in $A$ with $j$ outside it. For $d_\ell=w_{i\ell}-w_{j\ell}$ the change must vanish, hence
+\[
+ 2\sum_{\ell\in B}d_\ell=\sum_{\ell\notin\{i,j\}}d_\ell
+ \quad\text{for every }B\subseteq V\setminus\{i,j\},\quad |B|=k-1.
+\]
+Exchanging a single member of $B$ shows all $d_\ell$ equal a common $d$, since $1\le k-1\le n-3$. Then $(2k-n)d=0$. Unequal loads force identical weights at every vertex, hence a single constant. Constant weights suffice because the number of within-slot pairs is fixed.
+
+For equal loads, fix a reference vertex $r$. For each $i\ne r$, write $w_{ij}=w_{rj}+d_i$ for $j\ne i,r$. Symmetry gives $d_i-w_{ri}=c$ independent of $i$. Set $a_i=w_{ri}+c/2$ and $a_r=-c/2$. Conversely every additive array gives the constant $(k-1)\sum_i a_i$. The additive map is injective by considering any triangle. Finally, a dependence on a subset extends by zero to the full graph. A constant array with one zero is zero. $\square$
+
+\lead{Design consequence.} Five visitors split $2+3$ allow ten assignments and identify up to nine specified coefficients jointly. At least one pair effect must be fixed or independently anchored. If all ten effects are free, adding a common constant changes no probability. Fitting a nuisance effect for every other pair can therefore defeat the design.
+
+\lead{A smaller witness.} With only a single target $ij$, choose a third visitor whose pair coefficients are fixed. The $2+1$ assignments on page 1 supply a unit contrast. This case falls outside Proposition 2 and follows by inspection.
+
+\newpage
+\sect{4 \quad Minimum panels versus useful precision}
+\lead{Synthetic experiment.} Construct seven disjoint target pairs with a separate $2+1$ window for each. Add two disjoint four-edge paths and four isolated edges on new visitors with no initial observations. The seven unit directions give rank seven.
+
+\lead{A sharp conditional minimum.} The twelve missing edges involve 18 distinct individuals. If a new block contains at most five individuals, every endpoint must appear somewhere to affect its missing score, so at least $\lceil18/5\rceil=4$ blocks are necessary. Suppose we may choose visitors freely and obtain the $2+3$ configuration of Proposition 2. For a set $S$ of missing edges write $V(S)$ for its endpoints. Compute
+\[
+ f(\varnothing)=0,\qquad
+ f(S)=1+\min_{\substack{\varnothing\ne B\subseteq S\\|V(B)|\le 5}} f(S\setminus B).
+\]
+Every cover induces such a partition by assigning each edge to a covering panel. Conversely each part fits a panel, padded if needed with visitors outside the roster. Split each path at its middle vertex. Assign each two-edge segment one isolated edge, yielding four five-visitor panels. Each panel omits at least one of the ten possible missing effects. Restricting to the old kernel removes the seven already identified coefficients. Proposition 2 now gives full rank on each part, and the stacked rank rises to 19. The bound concerns possible visit configurations. Free choice of visitors and their survival, residency and availability are unverified.
+
+\lead{Binary network ambiguity before adding panels.} Return to the seven initial windows with uniform base mass and neutral third visitors. Each of the $2^7$ distinguishable mask laws represents $2^{12}=4096$ observationally equivalent masks. Under independent fair bits, no estimator using these observations can exceed $2^{-12}$ exact network accuracy. For a single uniformly planted edge of known weight two, let $L_i=2^{T_i}/\E_0[2^{T_i}]$ with $T_i$ summed over blocks. The Bayes naming probability is
+\[
+ \frac{\E_0\max_i L_i}{19}\le\frac{8}{19}.
+\]
+The twelve constant likelihood ratios equal one. Bound the maximum by one plus the seven remaining ratios and take expectations. For one independent $2+1$ window per visible edge the maximum ratio is $3/2$ if any visible pair co-occurs, otherwise one. Thus naming succeeds with probability $[1+(1-(2/3)^7)/2]/19$, about $7.74\%$.
+
+\lead{One sufficient precision benchmark.} For each missing pair imagine 242 independent isolated $2+1$ windows with neutral third visitors and uniform base mass. Call the edge active at 101 or more co-uses. Under weights one and two the binomial tails are $0.003856$ and $0.004133$. A union bound over twelve decisions gives error below $0.05$. This is a sufficient illustration under fixed effects, not a recommended field sample size. Repeated observations with correlated errors could provide much less information.
+
+\lead{Interpretation.} Rank distinguishes probability laws. It neither guarantees a finite maximum likelihood estimate nor determines whether enough observations exist for accurate prediction. With incomplete capture or unmodelled behavior, even the conditional law may be misspecified.
+
+\newpage
+\sect{5 \quad What to measure next}
+A practical sensor design must account for which visitors can appear together. For an action $a$, let $H_a$ be the random contrast matrix induced by its future margins, under a prespecified predictive model of availability. For cost $c_a>0$, an immediate objective is
+\[
+    \frac{\E[\rank(H_aN)\mid\text{past observations}]}{c_a}.
+\]
+This rewards new directions. It assigns zero value to additional precision in directions already observed. Once rank is adequate, expected classification error or the smallest information eigenvalue on the target space is more appropriate. No optimality guarantee for sequential greedy selection is implied.
+
+\lead{Failure modes.} No classifier can infer an absent endpoint’s effect from these conditional scores. Independent tag checks and coverage logs can establish opportunity. They do not directly identify an edge. Synchronizing readers can distinguish colony response from an entrance contrast when both vary independently. Even then, an unobserved common cause may explain both. A measurement of affiliation from a different channel needs an explicit bridge to the same parameter, with identifiable calibration. A second uncalibrated score may simply add a nuisance direction.
+
+\lead{A falsifiable next test.} Freeze the pair roster and scheduling rule before a new season. Randomize comparable colony-weeks between a rule favoring previously unavailable contrasts and uniform sampling at equal effort. Use continuous reference days to audit missed movements. Report realized rank gain, contrasts replicated on separate dates and sensitivity to removing each date. Recompute rank after introducing nuisance effects for alternative partners. A failed availability forecast is evidence against the schedule even when the mathematical certificate remains correct.
+
+\sect{Reproducibility and scope}
+The companion Python example constructs the synthetic network in Section 4. It enumerates legal splits, performs rational elimination, solves the subset recurrence and computes the binomial tails with integer arithmetic. Tests cover balanced and unbalanced panels, confounding and block centering. All observations and identities in the example are invented. Run \texttt{python3 demo.py} and \texttt{python3 -m unittest} from the project directory using Python 3.10 or later. This methods note has not undergone peer review.
+
+\sect{References}
+\normalsize
+[1] D. R. Farine and H. Whitehead (2015). \href{https://doi.org/10.1111/1365-2656.12418}{Constructing, conducting and interpreting animal social network analysis}. \emph{Journal of Animal Ecology} 84, 1144--1163.
+
+[2] M. J. Wainwright and M. I. Jordan (2008). \href{https://people.eecs.berkeley.edu/~jordan/sail/readings/wainwright-jordan-fnt.pdf}{Graphical models, exponential families, and variational inference}. \emph{Foundations and Trends in Machine Learning} 1, 1--305, Section 3.
+
+[3] J. Neto (2014). \href{https://doi.org/10.1016/j.dam.2014.05.032}{On the polyhedral structure of uniform cut polytopes}. \emph{Discrete Applied Mathematics} 175, 62--70.
+\end{document}

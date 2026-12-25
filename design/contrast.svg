@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="270" viewBox="0 0 960 270">
+<title>How slot capacity changes observable comparisons</title>
+<rect width="960" height="270" fill="#112f37" rx="16"/>
+<g fill="#effaf6" font-family="sans-serif">
+<g font-size="23" font-weight="bold"><text x="40" y="47">Three separate visits</text><text x="515" y="47">One shared slot</text></g>
+<g stroke="#63888b" stroke-width="2" fill="#20414a">
+<rect x="40" y="77" width="118" height="98" rx="8"/><rect x="173" y="77" width="118" height="98" rx="8"/><rect x="306" y="77" width="118" height="98" rx="8"/>
+<rect x="516" y="77" width="184" height="98" rx="8"/><rect x="715" y="77" width="184" height="98" rx="8"/></g>
+<g fill="#89e0c6"><circle cx="99" cy="126" r="29"/><circle cx="232" cy="126" r="29"/><circle cx="572" cy="126" r="29"/><circle cx="644" cy="126" r="29"/></g>
+<g fill="#ffcf86"><circle cx="365" cy="126" r="29"/><circle cx="807" cy="126" r="29"/></g>
+<g fill="#142d37" font-size="24" text-anchor="middle" font-weight="bold"><text x="99" y="135">A</text><text x="232" y="135">B</text><text x="365" y="135">C</text><text x="572" y="135">A</text><text x="644" y="135">B</text><text x="807" y="135">C</text></g>
+<g font-size="20"><text x="40" y="221">AB together in 0 of 6 assignments</text><text x="516" y="221">AB together in 1 of 3 assignments</text></g></g></svg>

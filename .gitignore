@@ -1,26 +1,45 @@
-# macOS
-.DS_Store
-
-# Python
-__pycache__/
-*.py[cod]
-.ipynb_checkpoints/
-.venv/
-venv/
-env/
-
-# R
-.Rhistory
-.RData
-.RDataTmp*
-.Rapp.history
-*.Rproj.user
-
-# Study data must NEVER be committed — raw or derived, at any resolution.
-# This repository is public; the weaver dataset is not ours to distribute.
-*.xlsx
-*.xls
-*.zip
-*.pdf
+# Use an allowlist. Raw data, fitted models and generated analyses stay local.
+*
+!*/
+!*.py
+!*.R
+!*.md
+!requirements*.txt
+!.gitignore
+!design/note.tex
+!design/note.pdf
+!design/contrast.svg
+!experiments/gpu/*.inc
+!experiments/gpu/benchmark_gnn_minus_count.csv
+!experiments/gpu/benchmark_gnn_minus_mlp.csv
+!experiments/gpu/benchmark_summary.csv
+!experiments/gpu/causal_summary.csv
+!experiments/gpu/robust_gnn_minus_mlp.csv
+!experiments/gpu/robust_summary.csv
+!experiments/gpu/robust_triangle_minus_gnn.csv
+!experiments/gpu/robust_triangle_minus_sri.csv
+!experiments/gpu/selection_summary.csv
+!experiments/gpu/selection_triangle_minus_dyad.csv
+!experiments/gpu/selection_triangle_minus_global.csv
+!experiments/gpu/selection_triangle_minus_neighbor.csv
+!experiments/gpu/transport_summary.csv
+!experiments/gpu/transport_triangle_minus_dyad.csv
+!experiments/gpu/transport_triangle_minus_global.csv
+!experiments/gpu/transport_triangle_minus_neighbor.csv
+!experiments/gpu/triangle_minus_dyad.csv
+!experiments/gpu/triangle_minus_global.csv
+!experiments/gpu/triangle_minus_neighbor.csv
+!experiments/gpu/benchmark.jsonl
+!experiments/gpu/causal.jsonl
+!experiments/gpu/robust.jsonl
+!experiments/gpu/selection.jsonl
+!experiments/gpu/smoke.jsonl
+!experiments/gpu/transport.jsonl
+!experiments/pilots/gpu.jsonl
+!experiments/pilots/pbs.jsonl
+workspace/
 data/
-**/workspace/
+private/
+notebooks/
+.venv/
+__pycache__/
